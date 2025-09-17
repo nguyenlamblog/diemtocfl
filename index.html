@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>TOCFL 等級試算器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/1.0.16/vue.js"></script>
+  <style>
+    :root {
+      --primary: #005a9c;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #333;
+      --radius: 8px;
+    }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: 'Segoe UI', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .logo {
+      display: block;
+      margin: 0 auto 1.5rem;
+      max-width: 240px;
+      width: 100%;
+    }
+    .card {
+      background-color: var(--card);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+    input {
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: var(--radius);
+      display: block;
+      margin: 0.5rem auto;
+      width: 200px;
+      max-width: 90%;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      margin: 0.5rem auto 0;
+      display: block;
+      width: fit-content;
+      min-width: 120px;
+    }
+    .result {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: var(--primary);
+      text-align: center;
+      line-height: 1.6;
+    }
+    table {
+      margin-top: 1.5rem;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      overflow-x: auto;
+    }
+    th, td {
+      padding: 6px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    th {
+      background-color: #eee;
+    }
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #666;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      h1 { font-size: 1.3rem; }
+      input, button { font-size: 0.95rem; }
+      .result { font-size: 1rem; }
+      table { font-size: 0.85rem; }
+      .logo { max-width: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <img src="https://tocfl.edu.tw/tocfl/assets/images/2024/11/173130432441beacb7b00a5512.svg" alt="TOCFL Logo" class="logo">
+    <div class="card">
+      <h1>TOCFL 等級試算器</h1>
+      <p>請輸入您的聽力與閱讀成績（滿分 700）：</p>
+      <input type="number" v-model="listening" id="listening" placeholder="聽力分數" min="0" max="700">
+      <input type="number" v-model="reading" id="reading" placeholder="閱讀分數" min="0" max="700">
+      <button @click="reset">重設</button>
+      <div class="result">
+        <div>📊 總分：{{ sum }}</div>
+        <div>📄 證書等級：{{ level }}</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>等級</th><th>總分</th><th>聽力</th><th>閱讀</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>精通級(Level 6)</td><td>1345</td><td>620</td><td>655</td></tr>
+          <tr><td>流利級(Level 5)</td><td>1210</td><td>580</td><td>585</td></tr>
+          <tr><td>高階級(Level 4)</td><td>1125</td><td>515</td><td>530</td></tr>
+          <tr><td>進階級(Level 3)</td><td>970</td><td>460</td><td>470</td></tr>
+          <tr><td>基礎級(Level 2)</td><td>885</td><td>395</td><td>415</td></tr>
+          <tr><td>入門級(Level 1)</td><td>710</td><td>335</td><td>340</td></tr>
+          <tr><td>準備級二級(Novice 2)</td><td>600</td><td>—</td><td>—</td></tr>
+          <tr><td>準備級一級(Novice 1)</td><td>385</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">2025 © 國家華語測驗推動工作委員會 All rights reserved.</div>
+  </div>
+
+
+
+  <script>
+    var app = new Vue({
+      el: '#app',
+      data: {
+        listening: 0,
+        reading: 0,
+        certificate: [
+          { summation: 0, tl: 0, tr: 0, lv: '未通過(No Pass)' },
+          { summation: 385, tl: 0, tr: 0, lv: '準備級一級(Novice 1)' },
+          { summation: 600, tl: 0, tr: 0, lv: '準備級二級(Novice 2)' },
+          { summation: 710, tl: 335, tr: 340, lv: '入門級(Level 1)' },
+          { summation: 885, tl: 395, tr: 415, lv: '基礎級(Level 2)' },
+          { summation: 970, tl: 460, tr: 470, lv: '進階級(Level 3)' },
+          { summation: 1125, tl: 515, tr: 530, lv: '高階級(Level 4)' },
+          { summation: 1210, tl: 580, tr: 585, lv: '流利級(Level 5)' },
+          { summation: 1345, tl: 620, tr: 655, lv: '精通級(Level 6)' }
+        ]
+      },
+      computed: {
+        sum: function () {
+          return parseFloat(this.listening || 0) + parseFloat(this.reading || 0);
+        },
+        level: function () {
+          const _tl = parseFloat(this.listening);
+          const _tr = parseFloat(this.reading);
+          const _sum = _tl + _tr;
+
+          for (let i = this.certificate.length - 1; i >= 0; i--) {
+            const el = this.certificate[i];
+            if (_sum >= el.summation && _tl >= el.tl && _tr >= el.tr) {
+              return el.lv;
+            }
+          }
+          return '未通過(No Pass)';
+        }
+      },
+      methods: {
+        reset: function () {
+          this.listening = 0;
+          this.reading = 0;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
